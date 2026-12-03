@@ -86,3 +86,23 @@ class Plan(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Scan(unittest.TestCase):
+    def rows(self, *items):
+        return [{"ticker": s, "columns": {"Last": str(p), "% Change": str(c)}} for s, p, c in items]
+
+    def test_pick_top_movers_and_keep_held(self):
+        from trader.scan import pick
+        rows = self.rows(("AAA", 10, 0.05), ("BBB", 20, 0.02), ("CCC", 5, -0.01),
+                         ("SPY", 700, 0.03), ("DDD", 0.5, 0.09), ("EEE", 300, 0.04))
+        new, _ = pick(rows, core={"SPY"}, held={"OLD"}, previous=["OLD", "GONE"], max_new=1)
+        self.assertEqual(new, ["AAA", "OLD"])
+
+    def test_plan_trades_scan_symbols(self):
+        from trader.plan import watchlist
+        cfg = config()
+        cfg["scan"] = {"enabled": True, "symbols": ["ZZZ", "SPY"]}
+        self.assertEqual(watchlist(cfg), cfg["symbols"] + ["ZZZ"])
+        cfg["scan"]["enabled"] = False
+        self.assertEqual(watchlist(cfg), cfg["symbols"])

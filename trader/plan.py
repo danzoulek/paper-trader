@@ -74,7 +74,12 @@ def make_orders(cfg, holdings, closes, prices):
         if amt >= live["min_order_dollars"]:
             kept.append({**b, "dollar_amount": amt})
             spendable -= amt
-    return sells + kept, equity, budget, notes
+    orders = sells + kept
+    cap = live["max_orders_per_run"]
+    if len(orders) > cap:
+        notes.append(f"{len(orders) - cap} more orders wait for the next run (limit {cap} per run).")
+        orders = orders[:cap]
+    return orders, equity, budget, notes
 
 
 def check(cfg, orders, holdings):
@@ -97,8 +102,16 @@ def check(cfg, orders, holdings):
     return problems
 
 
+def watchlist(cfg):
+    """Core symbols plus today's pre-market scan picks (trader/scan.py)."""
+    scan = cfg.get("scan", {})
+    extra = scan.get("symbols", []) if scan.get("enabled", True) else []
+    return list(dict.fromkeys(cfg["symbols"] + extra))
+
+
 def make_plan(cfg, holdings, data, now=None, approved=False):
     now = now or datetime.now(NY)
+    cfg = {**cfg, "symbols": watchlist(cfg)}
     closes = data.daily_closes(cfg["symbols"], cfg["strategy"]["slow_days"] + 5)
     prices = data.latest_prices(sorted(set(cfg["symbols"]) | set(holdings.get("positions", {}))))
     orders, equity, budget, notes = make_orders(cfg, holdings, closes, prices)
