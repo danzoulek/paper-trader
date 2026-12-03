@@ -82,6 +82,25 @@ def make_orders(cfg, holdings, closes, prices):
     return orders, equity, budget, notes
 
 
+def exit_orders(cfg, holdings, prices):
+    """Watch mode: only the risk exits (daily loss limit, stop loss), as
+    full-position sells. No buys and no rebalancing, so checking often
+    doesn't churn the account; the 30-minute runs still do those."""
+    live, r = cfg["live"], cfg["risk"]
+    positions = holdings.get("positions", {})
+    cash = float(holdings["cash"])
+    equity = cash + sum(p["qty"] * prices.get(s, p["avg_cost"]) for s, p in positions.items())
+    prev = holdings.get("equity_previous_close")
+    if prev and risk.daily_loss_hit(equity, float(prev), r["max_daily_loss_pct"]):
+        out, notes = set(positions), ["Daily loss limit hit: selling everything for today."]
+    else:
+        out = risk.stopped_out(positions, prices, r["stop_loss_pct"])
+        notes = [f"Stop loss on {s}." for s in sorted(out)]
+    orders = [{"symbol": s, "side": "sell", "quantity": round(positions[s]["qty"], 6)}
+              for s in sorted(out) if positions[s]["qty"] > 0 and s in prices]
+    return orders[:live["max_orders_per_run"]], equity, min(equity, live["max_account_dollars"]), notes
+
+
 def check(cfg, orders, holdings):
     """Hard limits, enforced in code before anything reaches Robinhood."""
     live = cfg["live"]
@@ -109,12 +128,16 @@ def watchlist(cfg):
     return list(dict.fromkeys(cfg["symbols"] + extra))
 
 
-def make_plan(cfg, holdings, data, now=None, approved=False):
+def make_plan(cfg, holdings, data, now=None, approved=False, watch=False):
     now = now or datetime.now(NY)
     cfg = {**cfg, "symbols": watchlist(cfg)}
-    closes = data.daily_closes(cfg["symbols"], cfg["strategy"]["slow_days"] + 5)
-    prices = data.latest_prices(sorted(set(cfg["symbols"]) | set(holdings.get("positions", {}))))
-    orders, equity, budget, notes = make_orders(cfg, holdings, closes, prices)
+    if watch:
+        prices = data.latest_prices(sorted(holdings.get("positions", {})))
+        orders, equity, budget, notes = exit_orders(cfg, holdings, prices)
+    else:
+        closes = data.daily_closes(cfg["symbols"], cfg["strategy"]["slow_days"] + 5)
+        prices = data.latest_prices(sorted(set(cfg["symbols"]) | set(holdings.get("positions", {}))))
+        orders, equity, budget, notes = make_orders(cfg, holdings, closes, prices)
     problems = check(cfg, orders, holdings)
     live = cfg["live"]
 
@@ -150,12 +173,14 @@ def main():
     ap.add_argument("--config", default=str(ROOT / "config.json"))
     ap.add_argument("--approved", action="store_true",
                     help="Daniel approved this run's orders (needed when live.require_approval is on)")
+    ap.add_argument("--watch", action="store_true",
+                    help="only check held positions for stop-loss / daily-loss exits")
     ap.add_argument("--market-data", help="JSON file of closes and prices to use instead of the web")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
     holdings = json.loads(Path(a.holdings).read_text())
     data = FileData(a.market_data) if a.market_data else make_data_source(cfg["data_source"])
-    plan = make_plan(cfg, holdings, data, approved=a.approved)
+    plan = make_plan(cfg, holdings, data, approved=a.approved, watch=a.watch)
     Path(a.out).write_text(json.dumps(plan, indent=2))
     print(f"Status: {plan['status']}")
     for o in plan["orders"]:

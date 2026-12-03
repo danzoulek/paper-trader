@@ -99,3 +99,22 @@ New York time on market days:
 
 Scan picks are traded by the same `sma_trend` strategy and hard limits as the
 core list. Set `scan.enabled` to `false` to stop trading them.
+
+## Position watch (every 5 minutes)
+
+Daniel asked on 2026-12-03 to constantly monitor the stocks the bot holds.
+A scheduled task fires at :03, :08, … :58 past each hour on weekdays and,
+between 9:30 and 16:00 New York time on market days, does a light check:
+
+1. `get_portfolio` for buying power, then quotes for held symbols only.
+2. Update `holdings.json` cash and `market_data.json` prices.
+3. `python -m trader.plan --watch --holdings holdings.json --market-data market_data.json --out plan.json`.
+   Watch mode only returns risk exits: a full sell of any holding that is
+   `risk.stop_loss_pct` below its average cost, or of everything if the
+   account is down `risk.max_daily_loss_pct` from yesterday's close. It never
+   buys or rebalances, so frequent checks don't churn the account.
+4. If there are orders and status is `ready`, review, place, log, commit and
+   push exactly as in step 8-9 above, then reply in the thread. Otherwise
+   place nothing and send no reply.
+
+The full 30-minute runs still do buys, trend changes and rebalancing.

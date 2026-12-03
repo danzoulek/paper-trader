@@ -106,3 +106,32 @@ class Scan(unittest.TestCase):
         self.assertEqual(watchlist(cfg), cfg["symbols"] + ["ZZZ"])
         cfg["scan"]["enabled"] = False
         self.assertEqual(watchlist(cfg), cfg["symbols"])
+
+
+class Watch(unittest.TestCase):
+    def _data(self, prices):
+        class D:
+            def latest_prices(self, syms): return {x: prices[x] for x in syms if x in prices}
+            def daily_closes(self, syms, n): raise AssertionError("watch mode needs no closes")
+        return D()
+
+    def test_watch_sells_only_stopped_positions(self):
+        cfg = config(enabled=True, account_number="1", min_order_dollars=1)
+        h = {"cash": 50, "equity_previous_close": 222,
+             "positions": {"SPY": {"qty": 0.1, "avg_cost": 700}, "BB": {"qty": 10, "avg_cost": 11}}}
+        plan = make_plan(cfg, h, self._data({"SPY": 705, "BB": 10.0}), OPEN, watch=True)
+        self.assertEqual(plan["status"], "ready")
+        self.assertEqual(plan["orders"], [{"symbol": "BB", "side": "sell", "quantity": 10}])
+
+    def test_watch_quiet_when_nothing_wrong(self):
+        cfg = config(enabled=True, account_number="1")
+        h = {"cash": 50, "equity_previous_close": 120, "positions": {"BB": {"qty": 10, "avg_cost": 11}}}
+        plan = make_plan(cfg, h, self._data({"BB": 10.9}), OPEN, watch=True)
+        self.assertEqual(plan["orders"], [])
+
+    def test_watch_daily_loss_sells_all(self):
+        cfg = config(enabled=True, account_number="1")
+        h = {"cash": 0, "equity_previous_close": 200,
+             "positions": {"SPY": {"qty": 0.1, "avg_cost": 700}, "BB": {"qty": 10, "avg_cost": 11}}}
+        plan = make_plan(cfg, h, self._data({"SPY": 690, "BB": 10.5}), OPEN, watch=True)
+        self.assertEqual({o["symbol"] for o in plan["orders"]}, {"SPY", "BB"})
