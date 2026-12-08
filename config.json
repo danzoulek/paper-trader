@@ -37,10 +37,11 @@
     "enabled": true,
     "max_new": 5,
     "symbols": [
-      "BB",
       "CHTR",
+      "CMCSA",
       "CRH",
       "CSGP",
+      "DRH",
       "GSK",
       "INFY",
       "JBS",
@@ -49,11 +50,12 @@
       "RBLX",
       "ROL",
       "SAIL",
-      "TTD",
+      "SUNB",
+      "U",
       "WIT"
     ],
     "scan_id": "5dce33f5-4e2a-484a-9b9d-287b5a4fce79",
-    "updated": "2026-12-07T09:08:44-05:00"
+    "updated": "2026-12-08T09:07:56-05:00"
   },
   "live": {
     "enabled": true,
