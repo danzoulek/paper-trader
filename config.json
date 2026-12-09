@@ -38,13 +38,17 @@
     "max_new": 5,
     "symbols": [
       "CHTR",
+      "CHWY",
       "CMCSA",
+      "CMG",
       "CRH",
       "CSGP",
       "DRH",
       "GSK",
       "INFY",
       "JBS",
+      "KR",
+      "NAVN",
       "NTSK",
       "NVO",
       "RBLX",
@@ -52,10 +56,11 @@
       "SAIL",
       "SUNB",
       "U",
+      "VIK",
       "WIT"
     ],
     "scan_id": "5dce33f5-4e2a-484a-9b9d-287b5a4fce79",
-    "updated": "2026-12-08T09:07:56-05:00"
+    "updated": "2026-12-09T09:07:53-05:00"
   },
   "live": {
     "enabled": true,
