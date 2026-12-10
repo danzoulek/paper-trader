@@ -44,23 +44,28 @@
       "CRH",
       "CSGP",
       "DRH",
+      "ELAN",
       "GSK",
       "INFY",
       "JBS",
       "KR",
+      "MIR",
       "NAVN",
       "NTSK",
       "NVO",
+      "NWL",
       "RBLX",
       "ROL",
+      "RRC",
       "SAIL",
       "SUNB",
       "U",
       "VIK",
-      "WIT"
+      "WIT",
+      "ZTO"
     ],
     "scan_id": "5dce33f5-4e2a-484a-9b9d-287b5a4fce79",
-    "updated": "2026-12-09T09:07:53-05:00"
+    "updated": "2026-12-10T09:08:27-05:00"
   },
   "live": {
     "enabled": true,
