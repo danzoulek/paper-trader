@@ -37,14 +37,15 @@
     "enabled": true,
     "max_new": 5,
     "symbols": [
+      "BB",
+      "BRBR",
       "CHTR",
       "CHWY",
       "CLVT",
       "CMCSA",
       "CMG",
-      "CRH",
+      "COMP",
       "CSGP",
-      "DAL",
       "DRH",
       "ELAN",
       "GSK",
@@ -55,9 +56,9 @@
       "MIR",
       "NCLH",
       "NTSK",
-      "NVO",
       "RBLX",
       "RKT",
+      "RLAY",
       "ROL",
       "RRC",
       "SAIL",
@@ -68,7 +69,7 @@
       "ZTO"
     ],
     "scan_id": "5dce33f5-4e2a-484a-9b9d-287b5a4fce79",
-    "updated": "2026-12-14T09:10:18-05:00"
+    "updated": "2026-12-15T09:10:27-05:00"
   },
   "live": {
     "enabled": true,
