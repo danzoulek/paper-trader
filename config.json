@@ -45,12 +45,12 @@
       "CMCSA",
       "CMG",
       "COMP",
-      "DRH",
+      "DBX",
       "ELAN",
+      "FIGR",
       "FRVO",
       "HDB",
       "IBN",
-      "INFY",
       "LSCC",
       "MIR",
       "NCLH",
@@ -62,14 +62,13 @@
       "ROL",
       "SAIL",
       "TENB",
-      "U",
       "ULCC",
       "VIK",
-      "WIT",
+      "ZETA",
       "ZTO"
     ],
     "scan_id": "5dce33f5-4e2a-484a-9b9d-287b5a4fce79",
-    "updated": "2026-12-16T09:10:17-05:00"
+    "updated": "2026-12-17T09:10:24-05:00"
   },
   "live": {
     "enabled": true,
