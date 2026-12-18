@@ -39,16 +39,17 @@
     "symbols": [
       "BB",
       "BRBR",
+      "CCL",
       "CHTR",
       "CHWY",
       "CLVT",
       "CMCSA",
       "CMG",
       "COMP",
-      "DBX",
       "ELAN",
       "FIGR",
       "FRVO",
+      "FTNT",
       "HDB",
       "IBN",
       "LSCC",
@@ -60,6 +61,7 @@
       "RKT",
       "RLAY",
       "ROL",
+      "S",
       "SAIL",
       "TENB",
       "ULCC",
@@ -68,7 +70,7 @@
       "ZTO"
     ],
     "scan_id": "5dce33f5-4e2a-484a-9b9d-287b5a4fce79",
-    "updated": "2026-12-17T09:10:24-05:00"
+    "updated": "2026-12-18T09:10:26-05:00"
   },
   "live": {
     "enabled": true,
