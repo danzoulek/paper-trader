@@ -76,7 +76,7 @@
     "updated": "2026-12-21T09:10:23-05:00"
   },
   "live": {
-    "enabled": true,
+    "enabled": false,
     "account_number": "860660018",
     "require_approval": false,
     "max_account_dollars": 500,
